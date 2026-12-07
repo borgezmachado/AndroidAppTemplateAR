@@ -3,10 +3,12 @@ package com.ifpr.androidapptemplatear
 import android.os.Bundle
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import com.ifpr.androidapptemplatear.databinding.ActivityMainBinding
+import com.ifpr.androidapptemplatear.ui.GameViewModel
 
 class MainActivity : AppCompatActivity() {
 
@@ -31,5 +33,13 @@ class MainActivity : AppCompatActivity() {
         )
         //setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
+
+        // Durante o Game Over, a navegação fica bloqueada.
+        val game = ViewModelProvider(this)[GameViewModel::class.java]
+        game.gameOverReason.observe(this) { reason ->
+            for (i in 0 until navView.menu.size()) {
+                navView.menu.getItem(i).isEnabled = reason == null
+            }
+        }
     }
 }
